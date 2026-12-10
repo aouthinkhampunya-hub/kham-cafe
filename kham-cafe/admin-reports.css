@@ -1,0 +1,81 @@
+/* ==== ADMIN: ບັນທຶກການສັ່ງ + ລາຍງານ ==== */
+
+/* ---- ຕົວກອງ ---- */
+.filter-bar{ display:flex; gap:14px; align-items:flex-end; flex-wrap:wrap; background:var(--bg-card); border:1px solid var(--line); border-radius:16px; padding:16px 20px; margin-bottom:18px; }
+.filter-field{ display:flex; flex-direction:column; gap:6px; }
+.filter-field label{ font-size:0.8rem; color:var(--ink-soft); font-weight:600; }
+.filter-field input, .filter-field select{ padding:10px 12px; border-radius:10px; border:1px solid var(--line); background:var(--bg); color:var(--ink); font-family:inherit; font-size:0.9rem; }
+.filter-field input:focus, .filter-field select:focus{ border-color:var(--orange); outline:none; }
+
+/* ---- ຕາຕະລາງປະຫວັດ ---- */
+.table-wrap{ overflow-x:auto; -webkit-overflow-scrolling:touch; border:1px solid var(--line); border-radius:16px; background:var(--bg-card); }
+.hist-table{ width:100%; min-width:900px; border-collapse:collapse; }
+.hist-table th{ background:var(--ink); color:var(--bg); text-align:left; font-size:0.86rem; font-weight:600; padding:13px 14px; white-space:nowrap; }
+.hist-table td{ padding:12px 14px; border-bottom:1px solid var(--line); font-size:0.9rem; vertical-align:middle; }
+.hist-table tr:last-child td{ border-bottom:none; }
+.hist-table tbody tr:hover td{ background:color-mix(in srgb, var(--orange) 6%, transparent); }
+.h-queue{ font-weight:700; white-space:nowrap; }
+.h-items{ max-width:280px; color:var(--ink-soft); }
+.h-money{ white-space:nowrap; font-variant-numeric:tabular-nums; font-weight:600; }
+.h-time{ white-space:nowrap; color:var(--ink-soft); font-size:0.84rem; }
+.hist-empty{ text-align:center; padding:44px 0 !important; color:var(--ink-soft); }
+
+/* ---- ປ້າຍສະຖານະ ---- */
+.pill{ display:inline-block; padding:3px 12px; border-radius:100px; font-size:0.8rem; white-space:nowrap; }
+.pill-pending{ background:color-mix(in srgb, var(--orange) 18%, transparent); color:var(--orange-deep); }
+.pill-making{ background:color-mix(in srgb, var(--teal) 18%, transparent); color:var(--teal-deep); }
+.pill-ready{ background:color-mix(in srgb, var(--purple) 18%, transparent); color:var(--purple-deep); }
+.pill-done{ background:color-mix(in srgb, #3aa76d 18%, transparent); color:#3aa76d; }
+.pill-cancel{ background:color-mix(in srgb, var(--pink) 18%, transparent); color:var(--pink-deep); }
+
+/* ---- ບັດເລືອກຊ່ວງເວລາ ---- */
+.period-cards{ display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:12px; margin-bottom:20px; }
+.period-card{ display:flex; flex-direction:column; gap:6px; text-align:left; padding:14px 18px; border-radius:14px; border:1px solid var(--line); background:var(--bg-card); color:var(--ink); font-family:inherit; cursor:pointer; transition:transform .15s ease; }
+.period-card:hover{ transform:translateY(-2px); }
+.pc-label{ font-size:0.8rem; color:var(--ink-soft); }
+.pc-amount{ font-family:'Noto Serif Lao',serif; font-size:1.15rem; font-weight:700; }
+.period-card.active{ background:linear-gradient(135deg, var(--orange), var(--orange-deep)); border-color:transparent; color:#fff; }
+.period-card.active .pc-label{ color:rgba(255,255,255,0.85); }
+
+/* ---- ກ່ອງລາຍງານ ---- */
+.report-panel{ background:var(--bg-card); border:1px solid var(--line); border-radius:20px; padding:24px 26px; margin-bottom:22px; }
+.report-panel h2{ font-size:1.1rem; margin-bottom:14px; font-family:'Noto Serif Lao',serif; }
+.report-note{ color:var(--ink-soft); font-size:0.84rem; margin:-6px 0 14px; }
+.report-empty{ color:var(--ink-soft); font-size:0.92rem; }
+.report-summary{ display:flex; gap:30px; flex-wrap:wrap; margin-bottom:22px; }
+.rs-num{ font-family:'Noto Serif Lao',serif; font-size:1.6rem; font-weight:700; line-height:1.15; }
+.rs-num.big{ background:linear-gradient(90deg, var(--orange), var(--pink)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+.rs-lbl{ color:var(--ink-soft); font-size:0.82rem; }
+
+/* ---- ວົງມົນ ---- */
+.donut-row{ display:flex; gap:30px; align-items:center; flex-wrap:wrap; }
+.donut{ width:170px; height:170px; border-radius:50%; position:relative; flex:0 0 auto; background:var(--line); }
+.donut::after{ content:""; position:absolute; inset:28px; border-radius:50%; background:var(--bg-card); }
+.donut-center{ position:absolute; inset:0; z-index:1; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; }
+.dc-num{ font-family:'Noto Serif Lao',serif; font-size:1.5rem; font-weight:700; line-height:1.1; }
+.dc-lbl{ font-size:0.72rem; color:var(--ink-soft); }
+.donut-legend{ display:grid; gap:10px; flex:1 1 240px; }
+.lg-row{ display:flex; align-items:center; gap:10px; font-size:0.92rem; }
+.lg-dot{ width:12px; height:12px; border-radius:50%; flex:0 0 auto; }
+.lg-name{ flex:1; }
+.lg-pct{ color:var(--ink-soft); font-variant-numeric:tabular-nums; }
+.lg-amt{ min-width:110px; text-align:right; font-variant-numeric:tabular-nums; }
+
+/* ---- ເມນູຂາຍດີ ---- */
+.rank-row{ display:grid; grid-template-columns:28px 1fr auto auto; gap:12px; align-items:center; padding:10px 0; border-bottom:1px dashed var(--line); }
+.rank-row:last-child{ border-bottom:none; }
+.rank-no{ width:26px; height:26px; border-radius:50%; background:color-mix(in srgb, var(--orange) 18%, transparent); color:var(--orange-deep); display:flex; align-items:center; justify-content:center; font-size:0.8rem; font-weight:700; }
+.rank-name{ font-weight:600; font-size:0.95rem; }
+.rank-bar{ height:6px; border-radius:100px; background:var(--line); margin-top:6px; overflow:hidden; }
+.rank-bar span{ display:block; height:100%; border-radius:100px; background:linear-gradient(90deg, var(--orange), var(--pink)); }
+.rank-qty{ color:var(--ink-soft); font-size:0.88rem; white-space:nowrap; }
+.rank-rev{ font-weight:600; font-size:0.9rem; white-space:nowrap; font-variant-numeric:tabular-nums; min-width:110px; text-align:right; }
+@media (max-width:560px){
+  .rank-row{ grid-template-columns:28px 1fr auto; }
+  .rank-rev{ grid-column:2 / -1; text-align:left; min-width:0; }
+}
+
+/* ---- ເມນູທີ່ບໍ່ໄດ້ຂາຍ ---- */
+.unsold-row{ display:flex; justify-content:space-between; gap:12px; padding:9px 0; border-bottom:1px solid var(--line); font-size:0.92rem; }
+.unsold-row:last-child{ border-bottom:none; }
+.unsold-row span:last-child{ color:var(--ink-soft); white-space:nowrap; }

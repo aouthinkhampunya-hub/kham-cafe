@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="lo">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ໜ້າແອັດມິນ — ຊິວ Café</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Lao:wght@400;600;700&family=Noto+Sans+Lao:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="admin.css">
+<link rel="stylesheet" href="admin-reports.css">
+<style>
+  .img-field{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+  .img-field input[type="file"]{ width:auto; max-width:100%; padding:8px; }
+  .img-preview{ width:72px; height:72px; border-radius:12px; object-fit:cover; border:1px solid var(--line); background:var(--bg); display:none; }
+  .img-preview.show{ display:block; }
+  .img-remove{ font-family:inherit; font-size:0.82rem; padding:7px 14px; border-radius:8px; border:1px solid var(--line); background:none; color:var(--ink-soft); cursor:pointer; display:none; }
+  .img-remove.show{ display:inline-block; }
+  .img-remove:hover{ color:#fff; background:var(--pink-deep); border-color:var(--pink-deep); }
+  .admin-card-body{ display:flex; gap:12px; align-items:flex-start; }
+  .admin-card-main{ flex:1; min-width:0; }
+  .admin-card .thumb{ width:56px; height:56px; border-radius:10px; object-fit:cover; flex:0 0 auto; border:1px solid var(--line); }
+
+  /* ===== ແຖບຂໍ້ຄວາມຈາກລູກຄ້າ ===== */
+  .msg-list{ display:grid; gap:14px; }
+  .msg-card{ background:var(--bg-card); border:1px solid var(--line); border-left-width:5px; border-left-color:var(--line); border-radius:14px; padding:18px 20px; }
+  .msg-card.unread{ border-left-color:var(--pink); }
+  .msg-top{ display:flex; justify-content:space-between; align-items:baseline; gap:12px; flex-wrap:wrap; }
+  .msg-name{ font-weight:600; font-size:1.02rem; }
+  .msg-time{ color:var(--ink-soft); font-size:0.85rem; }
+  .msg-contact{ color:var(--teal-deep); font-size:0.92rem; margin-top:2px; word-break:break-all; }
+  .msg-text{ margin-top:10px; white-space:pre-wrap; word-break:break-word; }
+  .msg-actions{ display:flex; gap:10px; margin-top:14px; }
+  .msg-btn{ font-family:inherit; font-size:0.85rem; padding:7px 16px; border-radius:8px; border:1px solid var(--line); background:none; color:var(--ink-soft); cursor:pointer; }
+  .msg-btn:hover{ color:var(--ink); border-color:var(--ink-soft); }
+  .msg-btn.del:hover{ color:#fff; background:var(--pink-deep); border-color:var(--pink-deep); }
+  .msg-empty{ text-align:center; color:var(--ink-soft); padding:50px 0; }
+</style>
+</head>
+<body class="admin-body">
+
+<!-- ==== ໜ້າເຂົ້າສູ່ລະບົບ (ໃຊ້ເມື່ອ REQUIRE_LOGIN = true ໃນ admin.js) ==== -->
+<div class="login-screen" id="loginScreen">
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="login-card">
+    <div class="brand" style="justify-content:center"><span class="dot"></span> ຊິວ Café</div>
+    <p class="eyebrow-free" style="text-align:center; margin:14px 0 22px;">ໜ້າແອັດມິນ</p>
+    <input type="password" id="pwInput" placeholder="ລະຫັດຜ່ານ" autocomplete="off">
+    <button class="btn btn-solid" id="loginBtn" onclick="tryLogin()">ເຂົ້າສູ່ລະບົບ →</button>
+    <div class="login-error" id="loginError"></div>
+  </div>
+</div>
+
+<!-- ==== ໜ້າແອັດມິນ ==== -->
+<div class="admin-shell" id="adminShell">
+  <header class="admin-header">
+    <div class="wrap">
+      <div class="admin-brand"><span class="dot"></span> ຊິວ Café <span class="grad-text" style="font-weight:700;">ແອັດມິນ</span></div>
+      <button class="admin-logout" onclick="logout()">ອອກຈາກລະບົບ</button>
+    </div>
+  </header>
+
+  <main class="admin-main">
+    <div class="wrap">
+
+      <div class="admin-tabs">
+        <button class="tab-btn active" data-tab="orders" onclick="switchTab('orders')">
+          ອໍເດີ້ລູກຄ້າ <span class="order-badge" id="orderBadge" style="display:none">0</span>
+        </button>
+        <button class="tab-btn" data-tab="history" onclick="switchTab('history')">ບັນທຶກການສັ່ງ</button>
+        <button class="tab-btn" data-tab="report" onclick="switchTab('report')">ລາຍງານ</button>
+        <button class="tab-btn" data-tab="menu" onclick="switchTab('menu')">ຈັດການເມນູ</button>
+        <button class="tab-btn" data-tab="messages" onclick="switchTab('messages')">
+          ຂໍ້ຄວາມ <span class="order-badge" id="msgBadge" style="display:none">0</span>
+        </button>
+      </div>
+
+      <!-- ==== ອໍເດີ້ (ກຳລັງດຳເນີນ) ==== -->
+      <div id="ordersSection">
+        <p class="eyebrow-free">ຄິວ ແລະ ອໍເດີ້</p>
+        <h1 class="admin-title serif">ອໍເດີ້ລູກຄ້າ</h1>
+        <p class="admin-sub">ອັບເດດອັດຕະໂນມັດທຸກ 5 ວິນາທີ — ເມື່ອປ່ຽນເປັນ "ສຳເລັດ" ຫຼື "ຍົກເລີກ" ອໍເດີ້ຈະຍ້າຍໄປຢູ່ "ບັນທຶກການສັ່ງ"</p>
+
+        <div class="orders-error" id="ordersError"></div>
+
+        <div class="orders-toolbar">
+          <div class="orders-info" id="ordersInfo">ກຳລັງດຳເນີນ: 0</div>
+        </div>
+
+        <div class="orders-list" id="ordersList"></div>
+      </div>
+
+      <!-- ==== ບັນທຶກການສັ່ງ ==== -->
+      <div id="historySection" style="display:none;">
+        <p class="eyebrow-free">ປະຫວັດ</p>
+        <h1 class="admin-title serif">ບັນທຶກການສັ່ງ</h1>
+        <p class="admin-sub">ເລືອກຊ່ວງວັນທີ ແລະສະຖານະ ເພື່ອກວດສອບອໍເດີ້ຍ້ອນຫຼັງ</p>
+
+        <div class="filter-bar">
+          <div class="filter-field">
+            <label for="histFrom">ຈາກວັນທີ</label>
+            <input type="date" id="histFrom">
+          </div>
+          <div class="filter-field">
+            <label for="histTo">ຫາວັນທີ</label>
+            <input type="date" id="histTo">
+          </div>
+          <div class="filter-field">
+            <label for="histStatus">ສະຖານະ</label>
+            <select id="histStatus">
+              <option value="all">ທັງໝົດ</option>
+              <option value="done">ສຳເລັດ</option>
+              <option value="cancel">ຍົກເລີກ</option>
+              <option value="active">ກຳລັງດຳເນີນ</option>
+            </select>
+          </div>
+          <button class="toolbar-btn" onclick="clearHistoryFilter()">ລ້າງ</button>
+        </div>
+
+        <div class="orders-info" id="histInfo" style="margin-bottom:12px;"></div>
+
+        <div class="table-wrap">
+          <table class="hist-table">
+            <thead>
+              <tr>
+                <th>ເລກຄິວ</th>
+                <th>ລາຍການ</th>
+                <th>ຈຳນວນ</th>
+                <th>ລາຄາລວມ</th>
+                <th>ສະຖານະ</th>
+                <th>ເວລາສັ່ງ</th>
+                <th>ເວລາສຳເລັດ</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="histBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ==== ລາຍງານ ==== -->
+      <div id="reportSection" style="display:none;">
+        <p class="eyebrow-free">ສະຫຼຸບ</p>
+        <h1 class="admin-title serif">ລາຍງານຍອດຂາຍ</h1>
+        <p class="admin-sub">ນັບສະເພາະອໍເດີ້ທີ່ສະຖານະ "ສຳເລັດ" — ກົດບັດເພື່ອປ່ຽນຊ່ວງເວລາ</p>
+
+        <div class="period-cards">
+          <button class="period-card active" data-period="today" onclick="setPeriod('today')">
+            <span class="pc-label">ມື້ນີ້</span><span class="pc-amount" id="pc-today">0 ກີບ</span>
+          </button>
+          <button class="period-card" data-period="7d" onclick="setPeriod('7d')">
+            <span class="pc-label">7 ວັນຫຼ້າສຸດ</span><span class="pc-amount" id="pc-7d">0 ກີບ</span>
+          </button>
+          <button class="period-card" data-period="30d" onclick="setPeriod('30d')">
+            <span class="pc-label">30 ວັນຫຼ້າສຸດ</span><span class="pc-amount" id="pc-30d">0 ກີບ</span>
+          </button>
+          <button class="period-card" data-period="all" onclick="setPeriod('all')">
+            <span class="pc-label">ທັງໝົດ</span><span class="pc-amount" id="pc-all">0 ກີບ</span>
+          </button>
+        </div>
+
+        <div class="report-panel">
+          <h2>📊 ຍອດຂາຍ <span id="periodLabelA"></span></h2>
+          <div class="report-summary" id="reportSummary"></div>
+          <div class="donut-row">
+            <div class="donut" id="donut"><div class="donut-center" id="donutCenter"></div></div>
+            <div class="donut-legend" id="donutLegend"></div>
+          </div>
+        </div>
+
+        <div class="report-panel">
+          <h2>🔥 ເມນູຂາຍດີ (<span id="periodLabelB"></span>)</h2>
+          <div id="topList"></div>
+        </div>
+
+        <div class="report-panel">
+          <h2>🚫 ເມນູທີ່ບໍ່ໄດ້ຂາຍ (<span id="periodLabelC"></span>)</h2>
+          <p class="report-note">ລາຍການໃນເມນູທີ່ບໍ່ມີອໍເດີ້ສຳເລັດໃນຊ່ວງນີ້ — ພິຈາລະນາເອົາອອກ ຫຼືປັບປຸງ</p>
+          <div id="unsoldList"></div>
+        </div>
+      </div>
+
+      <!-- ==== ເມນູ ==== -->
+      <div id="menuSection" style="display:none;">
+        <p class="eyebrow-free">ຈັດການຮ້ານ</p>
+        <h1 class="admin-title serif">ຈັດການເມນູ</h1>
+        <p class="admin-sub">ເພີ່ມ ແກ້ໄຂ ຫຼື ລຶບລາຍການ — ປ່ຽນແລ້ວຈະສະແດງໃນໜ້າເມນູຂອງລູກຄ້າທັນທີ</p>
+
+        <div class="orders-error" id="menuError"></div>
+
+        <div class="admin-stats">
+          <div class="stat-card">
+            <span class="trait-ic ic-a">☕</span>
+            <div><div class="num" id="statCatA">0</div><div class="lbl">ກາເຟ</div></div>
+          </div>
+          <div class="stat-card">
+            <span class="trait-ic ic-b">🧊</span>
+            <div><div class="num" id="statCatB">0</div><div class="lbl">ເຄື່ອງດື່ມເຢັນ</div></div>
+          </div>
+          <div class="stat-card">
+            <span class="trait-ic ic-c">🥐</span>
+            <div><div class="num" id="statCatC">0</div><div class="lbl">ເບເກີຣີ</div></div>
+          </div>
+          <div class="stat-card">
+            <span class="trait-ic ic-d">🍽️</span>
+            <div><div class="num" id="statCatD">0</div><div class="lbl">ອາຫານວ່າງ</div></div>
+          </div>
+          <div class="stat-card stat-total">
+            <div><div class="num" id="statTotal">0</div><div class="lbl">ລາຍການທັງໝົດ</div></div>
+          </div>
+        </div>
+
+        <section class="admin-panel">
+          <h2 id="formTitle">ເພີ່ມລາຍການໃໝ່</h2>
+          <form class="item-form" id="itemForm" onsubmit="return submitItem(event)">
+            <input type="hidden" id="editId" value="">
+            <div>
+              <label for="itemCategory">ໝວດໝູ່</label>
+              <select id="itemCategory" required>
+                <option value="orange">☕ ກາເຟ</option>
+                <option value="teal">🧊 ເຄື່ອງດື່ມເຢັນ</option>
+                <option value="pink">🥐 ເບເກີຣີ</option>
+                <option value="purple">🍽️ ອາຫານວ່າງ</option>
+              </select>
+            </div>
+            <div>
+              <label for="itemPrice">ລາຄາ (ກີບ)</label>
+              <input type="number" id="itemPrice" min="0" step="1000" required placeholder="15000">
+            </div>
+            <div class="full">
+              <label for="itemName">ຊື່ລາຍການ</label>
+              <input type="text" id="itemName" required placeholder="ເຊັ່ນ: ລາເຕ້ຮ້ອນ">
+            </div>
+            <div class="full">
+              <label for="itemDesc">ລາຍລະອຽດ (ບໍ່ບັງຄັບ)</label>
+              <textarea id="itemDesc" placeholder="ຄຳອະທິບາຍສັ້ນໆກ່ຽວກັບລາຍການນີ້"></textarea>
+            </div>
+            <div class="full">
+              <label for="itemImage">ຮູບ (ບໍ່ບັງຄັບ)</label>
+              <div class="img-field">
+                <input type="file" id="itemImage" accept="image/*">
+                <img class="img-preview" id="imgPreview" alt="">
+                <button type="button" class="img-remove" id="imgRemoveBtn" onclick="removeImage()">ລຶບຮູບ</button>
+              </div>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-solid" id="submitBtn">ເພີ່ມລາຍການ</button>
+              <button type="button" class="btn btn-cancel" id="cancelEditBtn" style="display:none" onclick="cancelEdit()">ຍົກເລີກ</button>
+            </div>
+          </form>
+        </section>
+
+        <div class="cat-filter" id="catFilter">
+          <button class="cat-chip active" data-cat="all" onclick="setFilter('all')">ທັງໝົດ</button>
+          <button class="cat-chip chip-orange" data-cat="orange" onclick="setFilter('orange')">☕ ກາເຟ</button>
+          <button class="cat-chip chip-teal" data-cat="teal" onclick="setFilter('teal')">🧊 ເຄື່ອງດື່ມເຢັນ</button>
+          <button class="cat-chip chip-pink" data-cat="pink" onclick="setFilter('pink')">🥐 ເບເກີຣີ</button>
+          <button class="cat-chip chip-purple" data-cat="purple" onclick="setFilter('purple')">🍽️ ອາຫານວ່າງ</button>
+        </div>
+
+        <div class="admin-menu-list" id="menuList"></div>
+      </div>
+
+      <!-- ==== ຂໍ້ຄວາມຈາກລູກຄ້າ ==== -->
+      <div id="messagesSection" style="display:none;">
+        <p class="eyebrow-free">ຕິດຕໍ່ຈາກລູກຄ້າ</p>
+        <h1 class="admin-title serif">ຂໍ້ຄວາມ</h1>
+        <p class="admin-sub">ຂໍ້ຄວາມທີ່ລູກຄ້າສົ່ງມາຈາກໜ້າ "ຕິດຕໍ່" — ອັບເດດອັດຕະໂນມັດທຸກ 5 ວິນາທີ</p>
+
+        <div class="orders-error" id="msgError"></div>
+        <div class="orders-info" id="msgInfo" style="margin-bottom:12px;"></div>
+        <div class="msg-list" id="msgList"></div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<script src="admin.js"></script>
+<script>
+/* =========================================================
+   ແຖບ "ຂໍ້ຄວາມ" (ແຍກຈາກ admin.js)
+   ========================================================= */
+(function(){
+  var messages = [];
+  var OTHER_SECTIONS = ['ordersSection', 'historySection', 'reportSection', 'menuSection'];
+
+  function $(id){ return document.getElementById(id); }
+  function esc(s){
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function fmtTime(iso){
+    var d = new Date(iso);
+    return isNaN(d.getTime()) ? '' : d.toLocaleString('en-GB', {
+      day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit', hour12:false });
+  }
+
+  function updateBadge(){
+    var n = messages.filter(function(m){ return !m.read; }).length;
+    var b = $('msgBadge');
+    b.textContent = n;
+    b.style.display = n > 0 ? '' : 'none';
+    $('msgInfo').textContent = 'ທັງໝົດ: ' + messages.length + ' • ຍັງບໍ່ໄດ້ອ່ານ: ' + n;
+  }
+
+  function render(){
+    var list = $('msgList');
+    updateBadge();
+    if(messages.length === 0){
+      list.innerHTML = '<div class="msg-empty">ຍັງບໍ່ມີຂໍ້ຄວາມຈາກລູກຄ້າ</div>';
+      return;
+    }
+    list.innerHTML = messages.map(function(m){
+      return '<div class="msg-card' + (m.read ? '' : ' unread') + '" data-id="' + esc(m.id) + '">' +
+        '<div class="msg-top">' +
+          '<span class="msg-name">' + esc(m.name) + '</span>' +
+          '<span class="msg-time">' + fmtTime(m.createdAt) + '</span>' +
+        '</div>' +
+        '<div class="msg-contact">' + esc(m.contact) + '</div>' +
+        '<div class="msg-text">' + esc(m.message) + '</div>' +
+        '<div class="msg-actions">' +
+          (m.read ? '' : '<button class="msg-btn" data-act="read">ໝາຍວ່າອ່ານແລ້ວ</button>') +
+          '<button class="msg-btn del" data-act="del">ລຶບ</button>' +
+        '</div></div>';
+    }).join('');
+  }
+
+  async function load(){
+    try {
+      var res = await fetch('/api/messages');
+      if(!res.ok) throw new Error('bad');
+      messages = await res.json();
+      $('msgError').style.display = 'none';
+      render();
+    } catch(e){
+      var box = $('msgError');
+      box.textContent = 'ໂຫຼດຂໍ້ຄວາມບໍ່ໄດ້ — ກວດເບິ່ງວ່າ server ແລ່ນຢູ່ ແລະເພີ່ມເສັ້ນທາງ /api/messages ໃນ server.js ແລ້ວ';
+      box.style.display = 'block';
+    }
+  }
+
+  $('msgList').addEventListener('click', async function(e){
+    var btn = e.target.closest('.msg-btn');
+    if(!btn) return;
+    var id = btn.closest('.msg-card').dataset.id;
+    try {
+      if(btn.dataset.act === 'read'){
+        await fetch('/api/messages/' + encodeURIComponent(id) + '/read', { method: 'PATCH' });
+      } else {
+        if(!confirm('ລຶບຂໍ້ຄວາມນີ້ບໍ?')) return;
+        await fetch('/api/messages/' + encodeURIComponent(id), { method: 'DELETE' });
+      }
+    } catch(err){}
+    load();
+  });
+
+  // ຫໍ່ switchTab ເດີມ ໃຫ້ຮູ້ຈັກແຖບ "messages"
+  var originalSwitch = window.switchTab;
+  window.switchTab = function(tab){
+    var isMsg = (tab === 'messages');
+    document.querySelectorAll('.tab-btn').forEach(function(b){
+      b.classList.toggle('active', b.dataset.tab === tab);
+    });
+    if(isMsg){
+      OTHER_SECTIONS.forEach(function(id){ var el = $(id); if(el) el.style.display = 'none'; });
+      $('messagesSection').style.display = '';
+      load();
+      return;
+    }
+    $('messagesSection').style.display = 'none';
+    if(typeof originalSwitch === 'function') originalSwitch(tab);
+  };
+
+  load();
+  setInterval(load, 5000);
+})();
+</script>
+</body>
+</html>

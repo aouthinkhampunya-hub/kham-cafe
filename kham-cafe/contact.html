@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="lo">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ຕິດຕໍ່ — ຊິວ Café</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Lao:wght@400;600;700&family=Noto+Sans+Lao:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <nav>
+    <a href="index.html" class="brand"><span class="dot"></span> ຊິວ Café</a>
+    <div class="navlinks">
+      <a href="index.html">ໜ້າຫຼັກ</a>
+      <a href="menu.html">ເມນູ</a>
+      <a href="about.html">ກ່ຽວກັບພວກເຮົາ</a>
+      <a href="contact.html" class="active">ຕິດຕໍ່</a>
+    </div>
+    <a href="menu.html" class="navcta">ເບິ່ງເມນູ</a>
+  </nav>
+</header>
+
+<section class="hero" style="padding-bottom:0;">
+  <div class="blob blob-1"></div>
+  <div class="blob blob-3"></div>
+  <div class="wrap">
+    <p class="eyebrow-free" style="color:var(--teal-deep)">ຕິດຕໍ່ &amp; ເວລາ</p>
+    <h1 style="max-width:18ch;">ແວ່ມາໄດ້<span class="grad-text">ທຸກມື້</span></h1>
+    <p class="lede">ມີຄຳຖາມ ຫຼື ຢາກຈອງໂຕະລ່ວງໜ້າ? ຕິດຕໍ່ພວກເຮົາໄດ້ຕາມຊ່ອງທາງລຸ່ມນີ້.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap contact-grid">
+    <div>
+      <div class="hours-card" style="margin-bottom:24px;">
+        <div class="hours-list">
+          <div class="hours-row"><span class="day">ຈັນ – ສຸກ</span><span>07:00 – 20:00</span></div>
+          <div class="hours-row"><span class="day">ເສົາ – ອາທິດ</span><span>07:00 – 21:00</span></div>
+          <div class="hours-row"><span class="day">ວັນພັກລັດຖະການ</span><span>08:00 – 18:00</span></div>
+        </div>
+        <div class="loc-block">
+          <p style="margin-bottom:4px;">ທີ່ຕັ້ງ</p>
+          <p class="addr">ຖະໜົນສາຍນ້ຳ, ບ້ານ..., ນະຄອນຫຼວງວຽງຈັນ</p>
+          <p style="margin-bottom:16px;">ໂທ: 020 XXXX XXXX</p>
+          <a href="#" class="maplink">ເບິ່ງແຜນທີ່ →</a>
+        </div>
+      </div>
+    </div>
+    <form class="contact-form" id="contactForm">
+      <div>
+        <label for="cName">ຊື່</label>
+        <input type="text" id="cName" maxlength="100" required>
+      </div>
+      <div>
+        <label for="cContact">ອີເມວ ຫຼື ເບີໂທ</label>
+        <input type="text" id="cContact" maxlength="100" required>
+      </div>
+      <div>
+        <label for="cMessage">ຂໍ້ຄວາມ</label>
+        <textarea id="cMessage" maxlength="2000" required></textarea>
+      </div>
+      <button type="submit" id="cSend" class="btn btn-solid" style="justify-self:start;">ສົ່ງຂໍ້ຄວາມ</button>
+      <p class="form-note" id="cNote">ພວກເຮົາຈະຕິດຕໍ່ກັບຕາມອີເມວ ຫຼື ເບີໂທທີ່ເຈົ້າໃສ່</p>
+    </form>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="footer-top">
+      <div class="footer-brand">ຊິວ Café<span>ບ່ອນນັ່ງຊິວ ດື່ມກາເຟ ແລະ ປ່ອຍເວລາໃຫ້ຊ້າລົງ</span></div>
+      <div class="footer-links">
+        <div class="footer-col">
+          <h4>ຕິດຕໍ່</h4>
+          <a href="#">Facebook</a>
+          <a href="#">Instagram</a>
+          <a href="#">020 XXXX XXXX</a>
+        </div>
+        <div class="footer-col">
+          <h4>ໜ້າ</h4>
+          <a href="index.html">ໜ້າຫຼັກ</a>
+          <a href="menu.html">ເມນູ</a>
+          <a href="about.html">ກ່ຽວກັບພວກເຮົາ</a>
+          <a href="contact.html">ຕິດຕໍ່</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 ຊິວ Café</span>
+      <span>ນັ່ງຊິວ. ດື່ມຊ້າໆ. ຢູ່ກັບປັດຈຸບັນ.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  var form = document.getElementById('contactForm');
+  var note = document.getElementById('cNote');
+  var btn = document.getElementById('cSend');
+
+  form.addEventListener('submit', async function(e){
+    e.preventDefault();
+    btn.disabled = true;
+    note.style.color = '';
+    note.textContent = 'ກຳລັງສົ່ງ...';
+    try {
+      var res = await fetch('/api/messages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: document.getElementById('cName').value,
+          contact: document.getElementById('cContact').value,
+          message: document.getElementById('cMessage').value
+        })
+      });
+      var data = await res.json().catch(function(){ return {}; });
+      if(!res.ok) throw new Error(data.error || 'bad');
+      form.reset();
+      note.style.color = 'var(--teal-deep)';
+      note.textContent = 'ສົ່ງຂໍ້ຄວາມແລ້ວ ຂອບໃຈ! ພວກເຮົາຈະຕິດຕໍ່ກັບໄວໆນີ້';
+    } catch(err){
+      note.style.color = 'var(--pink-deep)';
+      note.textContent = 'ສົ່ງບໍ່ສຳເລັດ — ກວດເບິ່ງວ່າເປີດໜ້ານີ້ຜ່ານ http://localhost:3000 ແລ້ວລອງໃໝ່';
+    } finally {
+      btn.disabled = false;
+    }
+  });
+</script>
+
+</body>
+</html>

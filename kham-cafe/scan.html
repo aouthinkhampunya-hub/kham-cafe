@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="lo">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>ຕິດຕາມຄິວ — ຊິວ Café</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Lao:wght@400;600;700&family=Noto+Sans+Lao:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .q-row{
+      background:#fff; border:1px solid #ddd; padding:15px 18px; border-radius:12px;
+      margin-bottom:10px; display:flex; justify-content:space-between; align-items:center;
+      color:#000;
+    }
+    .q-no{ font-size:1.5rem; font-weight:700; color:#000; }
+    .q-pill{
+      padding:6px 16px; border-radius:999px; font-size:.95rem; font-weight:600; color:#000;
+    }
+    .q-wait  { background:#ffd9b8; }   /* ລໍຖ້າ */
+    .q-making{ background:#b8ecdf; }   /* ກຳລັງເຮັດ */
+    .q-other { background:#e6e6e6; }
+    .q-empty{ padding:40px; background:#fff; border-radius:12px; color:#000; }
+    .q-empty p{ margin:0; color:#000; }
+    .q-error{ color:#ff8a8a; }
+  </style>
+</head>
+<body>
+<header>
+  <nav>
+    <a href="index.html" class="brand"><span class="dot"></span> ຊິວ Café</a>
+    <div class="navlinks">
+      <a href="index.html">ໜ້າຫຼັກ</a>
+      <a href="menu.html">ເມນູ</a>
+      <a href="scan.html" class="active">ຄິວ</a>
+      <a href="contact.html">ຕິດຕໍ່</a>
+    </div>
+  </nav>
+</header>
+
+<section>
+  <div class="wrap" style="max-width:600px; text-align:center;">
+    <h1>ສະຖານະ<span class="grad-text">ຄິວອໍເດີ້</span></h1>
+    <p style="color:var(--ink-soft); margin-bottom:20px;">ອັບເດດສະຖານະແບບ Real-time</p>
+
+    <div id="queue-display">ກຳລັງໂຫຼດຂໍ້ມູນຄິວ...</div>
+  </div>
+</section>
+
+<script>
+  function esc(s){
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function pillClass(status){
+    if(status === 'ລໍຖ້າ') return 'q-wait';
+    if(status === 'ກຳລັງເຮັດ') return 'q-making';
+    return 'q-other';
+  }
+
+  async function fetchQueueStatus() {
+    const el = document.getElementById('queue-display');
+    try {
+      const res = await fetch('/api/orders');
+      if(!res.ok) throw new Error('Error');
+      const orders = await res.json();
+
+      // ສະແດງສະເພາະຄິວທີ່ຍັງດຳເນີນຢູ່ (ບໍ່ເອົາ ສຳເລັດ / ຍົກເລີກ)
+      const activeOrders = orders.filter(function(o){
+        return o.status === 'ລໍຖ້າ' || o.status === 'ກຳລັງເຮັດ';
+      });
+
+      if(activeOrders.length === 0) {
+        el.innerHTML = '<div class="q-empty"><p>ຕອນນີ້ບໍ່ມີຄິວຄ້າງຢູ່</p></div>';
+        return;
+      }
+
+      el.innerHTML = activeOrders.map(function(o){
+        return '<div class="q-row">' +
+          '<span class="q-no">' + esc(o.queue) + '</span>' +
+          '<span class="q-pill ' + pillClass(o.status) + '">' + esc(o.status) + '</span>' +
+        '</div>';
+      }).join('');
+    } catch(e) {
+      el.innerHTML = '<p class="q-error">ບໍ່ສາມາດດຶງຂໍ້ມູນຄິວໄດ້</p>';
+    }
+  }
+
+  fetchQueueStatus();
+  setInterval(fetchQueueStatus, 5000);
+</script>
+</body>
+</html>

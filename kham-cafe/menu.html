@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="lo">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ເມນູ — ຊິວ Café</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Lao:wght@400;600;700&family=Noto+Sans+Lao:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="shop.css">
+   <link rel="stylesheet" href="menu-images.css">
+<style>
+  /* ===== ປຸ່ມລອຍ ເບິ່ງບິນ ===== */
+  .float-bill{position:fixed;left:20px;bottom:24px;z-index:50;display:flex;align-items:center;gap:8px;
+    padding:13px 22px;border-radius:999px;border:1px solid rgba(255,255,255,.2);cursor:pointer;
+    background:#2e251b;color:#f5ecd9;font-family:inherit;font-size:16px;font-weight:600;
+    box-shadow:0 8px 24px rgba(0,0,0,.4)}
+  .float-bill .dotb{width:10px;height:10px;border-radius:50%;background:#e8806f;display:none}
+  .float-bill.has .dotb{display:block}
+
+  /* ===== ປັອບອັບ ===== */
+  .pp{position:fixed;inset:0;z-index:9000;display:none;align-items:center;justify-content:center;
+    padding:16px;background:rgba(10,7,4,.72);backdrop-filter:blur(4px)}
+  .pp.show{display:flex;animation:ppFade .18s ease}
+  @keyframes ppFade{from{opacity:0}to{opacity:1}}
+  @keyframes ppPop{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
+  .pp-box{position:relative;width:100%;max-width:440px;max-height:calc(100vh - 32px);overflow:auto;
+    background:#2e251b;color:#f5ecd9;border:1px solid rgba(255,255,255,.14);border-radius:24px;
+    padding:24px 22px;animation:ppPop .26s cubic-bezier(.2,.9,.3,1.1)}
+  .pp-x{position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:50%;border:0;cursor:pointer;
+    background:rgba(255,255,255,.1);color:#f5ecd9;font-size:18px}
+  .pp-title{margin:0;text-align:center;font-size:22px;font-weight:700}
+  .pp-sub{text-align:center;color:#b9a98f;font-size:13px;margin:4px 0 14px}
+  .pp-queue{text-align:center;font-size:52px;font-weight:700;color:#e8806f;line-height:1.15}
+  .pp-pill{display:inline-block;padding:4px 16px;border-radius:999px;font-size:14px;font-weight:600}
+  .pp-center{text-align:center;margin-bottom:12px}
+  .p-wait{background:rgba(240,140,90,.18);color:#f0a070}
+  .p-making{background:rgba(95,196,176,.18);color:#5fc4b0}
+  .p-done{background:rgba(110,200,120,.18);color:#7ad08a}
+  .p-cancel{background:rgba(230,100,100,.18);color:#e88080}
+
+  .bill-head,.bill-row{display:grid;grid-template-columns:1fr 54px 92px;gap:8px;align-items:start;padding:10px 0}
+  .bill-head{font-size:13px;color:#b9a98f;border-bottom:1px solid rgba(255,255,255,.2)}
+  .bill-row{border-bottom:1px dashed rgba(255,255,255,.14)}
+  .bill-row .r,.bill-head .r{text-align:right}
+  .bill-row .c,.bill-head .c{text-align:center}
+  .bill-st{font-size:12px;color:#b9a98f;margin-top:3px}
+  .bill-rm{border:0;background:none;color:#e88080;text-decoration:underline;cursor:pointer;
+    font-family:inherit;font-size:12px;padding:0 0 0 6px}
+  .bill-total{display:flex;justify-content:space-between;align-items:baseline;padding-top:14px;font-size:15px}
+  .bill-total b{font-size:24px}
+  .pp-note{margin-top:12px;text-align:center;color:#b9a98f;font-size:13px;line-height:1.6}
+
+  .pp-btn{display:block;width:100%;margin-top:14px;padding:14px;border:0;border-radius:999px;cursor:pointer;
+    font-family:inherit;font-size:16px;font-weight:600;color:#fff;text-align:center;text-decoration:none;
+    background:linear-gradient(90deg,#f08a5d,#e5738f)}
+  .pp-btn.ghost{background:transparent;border:1px solid rgba(255,255,255,.25);color:#f5ecd9}
+  .pp-btn.danger{background:transparent;border:1px solid #e88080;color:#e88080}
+  .pp-btn[disabled]{opacity:.5;cursor:default}
+
+  .ct-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px dashed rgba(255,255,255,.14)}
+  .ct-item .nm{flex:1}
+  .ct-item .pr{font-size:13px;color:#e8a070}
+  .ct-qty{display:flex;align-items:center;gap:8px}
+  .ct-qty button{width:30px;height:30px;border-radius:50%;border:0;background:#f08a5d;color:#fff;
+    font-size:18px;cursor:pointer;line-height:1}
+  .ct-qty span{min-width:26px;text-align:center}
+  .ct-total{display:flex;justify-content:space-between;padding-top:14px;font-size:16px}
+  .ct-total b{font-size:22px;color:#f0a070}
+
+  .cf-actions{display:flex;gap:10px;margin-top:18px}
+  .cf-actions .pp-btn{margin-top:0}
+  #ppToast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%) translateY(20px);z-index:10000;
+    background:#f5ecd9;color:#241d16;padding:12px 22px;border-radius:999px;font-size:15px;opacity:0;
+    pointer-events:none;transition:.25s;max-width:90%;text-align:center}
+  #ppToast.show{opacity:1;transform:translateX(-50%)}
+</style>
+</head>
+<body>
+
+<header>
+  <nav>
+    <a href="index.html" class="brand"><span class="dot"></span> ຊິວ Café</a>
+    <div class="navlinks">
+      <a href="index.html">ໜ້າຫຼັກ</a>
+      <a href="menu.html" class="active">ເມນູ</a>
+      <a href="scan.html">ຄິວ</a>
+      <a href="about.html">ກ່ຽວກັບພວກເຮົາ</a>
+      <a href="contact.html">ຕິດຕໍ່</a>
+    </div>
+    <a href="#" class="cart-link" onclick="openCart();return false">🛒<span class="cart-badge"></span></a>
+  </nav>
+</header>
+
+<main class="shop-main">
+  <div class="wrap">
+    <p class="eyebrow-free" style="color:var(--teal-deep)">ເມນູຂອງພວກເຮົາ</p>
+    <h1 class="shop-title serif">ເລືອກ<span class="grad-text">ເມນູ</span>ທີ່ມັກ</h1>
+    <p class="shop-sub">ກົດ "ເພີ່ມໃສ່ກະຕ່າ" ແລ້ວກົດປຸ່ມກະຕ່າເພື່ອຢືນຢັນອໍເດີ້</p>
+
+    <div class="shop-tools">
+      <div class="shop-search">
+        <span class="ic">🔍</span>
+        <input type="search" id="searchInput" placeholder="ຄົ້ນຫາເມນູ..." autocomplete="off">
+      </div>
+      <select class="shop-select" id="catSelect">
+        <option value="all">ທຸກປະເພດ</option>
+        <option value="orange">☕ ກາເຟ</option>
+        <option value="teal">🧊 ເຄື່ອງດື່ມເຢັນ</option>
+        <option value="pink">🥐 ເບເກີຣີ</option>
+        <option value="purple">🍽️ ອາຫານວ່າງ</option>
+      </select>
+    </div>
+
+    <div class="shop-grid" id="shopGrid">
+      <div class="shop-message">ກຳລັງໂຫຼດເມນູ...</div>
+    </div>
+  </div>
+</main>
+
+<button type="button" class="float-bill" id="floatBill" onclick="openBill()">🧾 ເບິ່ງບິນ<span class="dotb"></span></button>
+<a href="#" class="float-cart" onclick="openCart();return false">🛒 ກະຕ່າ (<span id="floatCount">0</span>)</a>
+
+<footer>
+  <div class="wrap">
+    <div class="footer-top">
+      <div class="footer-brand">ຊິວ Café<span>ບ່ອນນັ່ງຊິວ ດື່ມກາເຟ ແລະ ປ່ອຍເວລາໃຫ້ຊ້າລົງ</span></div>
+      <div class="footer-links">
+        <div class="footer-col">
+          <h4>ໜ້າ</h4>
+          <a href="index.html">ໜ້າຫຼັກ</a>
+          <a href="menu.html">ເມນູ</a>
+          <a href="scan.html">ຄິວ</a>
+          <a href="contact.html">ຕິດຕໍ່</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom"><span>© 2026 ຊິວ Café</span></div>
+  </div>
+</footer>
+
+<!-- ປັອບອັບກະຕ່າ -->
+<div class="pp" id="cartPop">
+  <div class="pp-box">
+    <button class="pp-x" onclick="closeCart()">✕</button>
+    <h2 class="pp-title">🛒 ກະຕ່າຂອງເຈົ້າ</h2>
+    <div id="cartBody"></div>
+  </div>
+</div>
+
+<!-- ປັອບອັບໃບບິນ -->
+<div class="pp" id="billPop">
+  <div class="pp-box">
+    <button class="pp-x" onclick="closeBill()">✕</button>
+    <div id="billBody"></div>
+  </div>
+</div>
+
+<!-- ປັອບອັບຢືນຢັນ -->
+<div class="pp" id="confirmPop" style="z-index:9500">
+  <div class="pp-box" style="max-width:340px;text-align:center">
+    <h2 class="pp-title" id="cfTitle" style="font-size:20px"></h2>
+    <p class="pp-note" id="cfText"></p>
+    <div class="cf-actions">
+      <button class="pp-btn ghost" onclick="closeConfirm()">ບໍ່</button>
+      <button class="pp-btn danger" id="cfOk">ຢືນຢັນ</button>
+    </div>
+  </div>
+</div>
+<div id="ppToast"></div>
+
+<script src="cart.js"></script>
+<script>
+var CAT_LABELS = { orange: 'ກາເຟ', teal: 'ເຄື່ອງດື່ມເຢັນ', pink: 'ເບເກີຣີ', purple: 'ອາຫານວ່າງ' };
+var CAT_ICONS  = { orange: '☕', teal: '🧊', pink: '🥐', purple: '🍽️' };
+var ORDER_KEY  = 'siew_cafe_order_id';       // ໃຊ້ຄີດຽວກັບ cart.html
+var OPEN = ['ລໍຖ້າ', 'ກຳລັງເຮັດ'];
+var allItems = [];
+var currentOrder = null;
+var busy = false;
+
+function esc(s){
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function $(id){ return document.getElementById(id); }
+function isOpen(o){ return o && OPEN.indexOf(o.status) !== -1; }
+function pillClass(s){
+  if(s === 'ລໍຖ້າ') return 'p-wait';
+  if(s === 'ກຳລັງເຮັດ') return 'p-making';
+  if(s === 'ສຳເລັດ') return 'p-done';
+  return 'p-cancel';
+}
+function stIcon(s){
+  if(s === 'ລໍຖ້າ') return '⏳';
+  if(s === 'ກຳລັງເຮັດ') return '🔥';
+  if(s === 'ສຳເລັດ') return '✅';
+  return '✖';
+}
+function fmtTime(iso){
+  var d = new Date(iso);
+  return isNaN(d.getTime()) ? '' : d.toLocaleString('en-GB', {
+    day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit', hour12:false });
+}
+var toastTimer;
+function toast(msg){
+  var t = $('ppToast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2800);
+}
+
+/* =========================================================
+   ເມນູ
+   ========================================================= */
+function updateFloat(){
+  $('floatCount').textContent = cartCount();
+}
+
+function renderShop(){
+  var q = $('searchInput').value.trim().toLowerCase();
+  var cat = $('catSelect').value;
+  var grid = $('shopGrid');
+
+  var list = allItems.filter(function(it){
+    if(cat !== 'all' && it.category !== cat) return false;
+    if(q && (String(it.name).toLowerCase().indexOf(q) === -1 &&
+             String(it.desc || '').toLowerCase().indexOf(q) === -1)) return false;
+    return true;
+  });
+
+  if(list.length === 0){
+    grid.innerHTML = '<div class="shop-message">ບໍ່ພົບເມນູທີ່ຄົ້ນຫາ</div>';
+    return;
+  }
+
+  grid.innerHTML = list.map(function(it){
+    var c = CAT_LABELS[it.category] ? it.category : 'orange';
+    var pic = it.image
+      ? '<img src="' + esc(it.image) + '" alt="' + esc(it.name) + '" loading="lazy">'
+      : '<span>' + CAT_ICONS[c] + '</span>';
+    return '' +
+      '<div class="shop-card">' +
+        '<div class="pic c-' + c + '">' + pic + '</div>' +
+        '<div class="shop-name">' + esc(it.name) + '</div>' +
+        '<span class="shop-cat c-' + c + '">' + CAT_LABELS[c] + '</span>' +
+        '<div class="shop-desc">' + esc(it.desc || '') + '</div>' +
+        '<div class="shop-price">' + formatKip(Number(it.price) || 0) + '</div>' +
+        '<button type="button" class="shop-add" data-id="' + esc(it.id) + '">ເພີ່ມໃສ່ກະຕ່າ</button>' +
+      '</div>';
+  }).join('');
+}
+
+async function loadMenu(){
+  try {
+    var res = await fetch('/api/menu');
+    if(!res.ok) throw new Error('bad response');
+    allItems = await res.json();
+    renderShop();
+  } catch(e){
+    $('shopGrid').innerHTML =
+      '<div class="shop-message error">ໂຫຼດເມນູບໍ່ໄດ້ — ກວດເບິ່ງວ່າ server ແລ່ນຢູ່ ແລະເປີດໜ້ານີ້ຜ່ານ http://localhost:3000/menu.html</div>';
+  }
+}
+
+$('shopGrid').addEventListener('click', function(e){
+  var btn = e.target.closest('.shop-add');
+  if(!btn) return;
+  var item = allItems.find(function(i){ return i.id === btn.dataset.id; });
+  if(!item) return;
+  addToCart(item.name, Number(item.price) || 0);
+  updateFloat();
+});
+$('searchInput').addEventListener('input', renderShop);
+$('catSelect').addEventListener('change', renderShop);
+
+/* =========================================================
+   ບິນ (ດຶງຈາກ server)
+   ========================================================= */
+function forgetOrder(){
+  localStorage.removeItem(ORDER_KEY);
+  currentOrder = null;
+  updateBillDot();
+}
+function updateBillDot(){
+  $('floatBill').classList.toggle('has', isOpen(currentOrder));
+}
+
+async function loadOrder(){
+  var id = localStorage.getItem(ORDER_KEY);
+  if(!id){ currentOrder = null; updateBillDot(); return; }
+  try {
+    var res = await fetch('/api/orders/' + encodeURIComponent(id));
+    if(res.status === 404){ forgetOrder(); return; }
+    if(!res.ok) throw new Error('bad');
+    currentOrder = await res.json();
+  } catch(e){ /* ເນັດຂັດຂ້ອງ: ໃຊ້ຂໍ້ມູນເກົ່າ */ }
+  updateBillDot();
+}
+
+/* ---------- ປັອບອັບໃບບິນ ---------- */
+function renderBill(){
+  var o = currentOrder;
+  var body = $('billBody');
+  if(!o){
+    body.innerHTML = '<h2 class="pp-title">🧾 ໃບບິນ</h2>' +
+      '<p class="pp-note" style="margin:24px 0 8px">ຍັງບໍ່ມີບິນ — ເລືອກເມນູແລ້ວກົດຢືນຢັນອໍເດີ້ໄດ້ເລີຍ</p>' +
+      '<button class="pp-btn" onclick="closeBill()">ໄປເລືອກເມນູ</button>';
+    return;
+  }
+
+  var canRemove = o.status === 'ລໍຖ້າ';
+  var rows = (o.items || []).map(function(i){
+    return '<div class="bill-row">' +
+      '<div>' + esc(i.name) +
+        '<div class="bill-st">' + stIcon(o.status) + ' ' + esc(o.status) +
+        (canRemove ? '<button class="bill-rm" data-name="' + esc(i.name) + '">ຍົກເລີກ</button>' : '') +
+        '</div></div>' +
+      '<div class="c">' + i.qty + '</div>' +
+      '<div class="r">' + formatKip(i.price * i.qty) + '</div></div>';
+  }).join('');
+
+  var note = '', actions = '';
+  if(o.status === 'ລໍຖ້າ'){
+    note = 'ຮ້ານກຳລັງຮັບອໍເດີ້ — ສັ່ງເພີ່ມໄດ້ ແລະຍົກເລີກແຕ່ລະເມນູໄດ້';
+    actions = '<button class="pp-btn danger" onclick="askCancelAll()">ຍົກເລີກອໍເດີ້ທັງໝົດ</button>';
+  } else if(o.status === 'ກຳລັງເຮັດ'){
+    note = 'ຮ້ານກຳລັງເຮັດຢູ່ — ສັ່ງເພີ່ມໄດ້ ແຕ່ຖ້າຢາກຍົກເລີກ ກະລຸນາແຈ້ງພະນັກງານ';
+  } else if(o.status === 'ສຳເລັດ'){
+    note = 'ອໍເດີ້ສຳເລັດແລ້ວ ຂອບໃຈທີ່ມາອຸດໜູນ 💛';
+    actions = '<button class="pp-btn" onclick="newOrder()">ສັ່ງອໍເດີ້ໃໝ່</button>';
+  } else {
+    note = 'ອໍເດີ້ນີ້ຖືກຍົກເລີກແລ້ວ';
+    actions = '<button class="pp-btn" onclick="newOrder()">ສັ່ງອໍເດີ້ໃໝ່</button>';
+  }
+  if(isOpen(o)){
+    actions += '<button class="pp-btn ghost" onclick="closeBill()">+ ສັ່ງເພີ່ມ (ເລືອກເມນູ)</button>';
+  }
+
+  body.innerHTML =
+    '<h2 class="pp-title">ຊິວ Café</h2>' +
+    '<div class="pp-sub">ໃບບິນ • ' + fmtTime(o.createdAt) + '</div>' +
+    '<div class="pp-queue">' + esc(o.queue) + '</div>' +
+    '<div class="pp-center"><span class="pp-pill ' + pillClass(o.status) + '">' + esc(o.status) + '</span></div>' +
+    '<div class="bill-head"><div>ເມນູ</div><div class="c">ຈຳນວນ</div><div class="r">ລາຄາ</div></div>' +
+    rows +
+    '<div class="bill-total"><span>ຍອດລວມທັງໝົດ</span><b>' + formatKip(o.total) + '</b></div>' +
+    '<div class="pp-note">' + note + '</div>' + actions;
+}
+
+async function openBill(){
+  $('billPop').classList.add('show');
+  renderBill();
+  await loadOrder();
+  if($('billPop').classList.contains('show')) renderBill();
+}
+function closeBill(){ $('billPop').classList.remove('show'); }
+
+// ຍົກເລີກເມນູແຕ່ລະອັນ
+$('billBody').addEventListener('click', function(e){
+  var b = e.target.closest('.bill-rm');
+  if(!b || !currentOrder) return;
+  var name = b.dataset.name;
+  var only = currentOrder.items.length === 1;
+  askConfirm(
+    only ? 'ຍົກເລີກທັງບິນ?' : 'ຍົກເລີກເມນູນີ້?',
+    only ? 'ນີ້ແມ່ນເມນູດຽວໃນບິນ ຖ້າຍົກເລີກ ບິນຈະຖືກຍົກເລີກທັງໝົດ' : 'ຍົກເລີກ "' + name + '" ອອກຈາກບິນ',
+    function(){ removeItem(name); }
+  );
+});
+
+async function removeItem(name){
+  if(busy || !currentOrder) return;
+  busy = true;
+  try {
+    var res = await fetch('/api/orders/' + encodeURIComponent(currentOrder.id) + '/remove-item', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: name })
+    });
+    var data = await res.json().catch(function(){ return {}; });
+    if(!res.ok){ toast(data.error || 'ຍົກເລີກບໍ່ສຳເລັດ'); await loadOrder(); }
+    else { currentOrder = data; toast('ຍົກເລີກແລ້ວ'); }
+  } catch(e){
+    toast('ຍົກເລີກບໍ່ສຳເລັດ — ກວດເບິ່ງການເຊື່ອມຕໍ່');
+  } finally {
+    busy = false; updateBillDot(); renderBill();
+  }
+}
+
+function askCancelAll(){
+  askConfirm('ຍົກເລີກອໍເດີ້ທັງໝົດ?', 'ເມື່ອຍົກເລີກແລ້ວ ຈະກັບຄືນບໍ່ໄດ້', cancelAll);
+}
+async function cancelAll(){
+  if(busy || !currentOrder) return;
+  busy = true;
+  try {
+    var res = await fetch('/api/orders/' + encodeURIComponent(currentOrder.id) + '/cancel', { method: 'POST' });
+    var data = await res.json().catch(function(){ return {}; });
+    if(!res.ok){ toast(data.error || 'ຍົກເລີກບໍ່ສຳເລັດ'); await loadOrder(); }
+    else { currentOrder = data; toast('ຍົກເລີກອໍເດີ້ແລ້ວ'); }
+  } catch(e){
+    toast('ຍົກເລີກບໍ່ສຳເລັດ — ກວດເບິ່ງການເຊື່ອມຕໍ່');
+  } finally {
+    busy = false; updateBillDot(); renderBill();
+  }
+}
+
+function newOrder(){          // ຫຼັງບິນເກົ່າ ສຳເລັດ/ຍົກເລີກ
+  forgetOrder();
+  closeBill();
+  toast('ເລືອກເມນູເພື່ອສັ່ງອໍເດີ້ໃໝ່ໄດ້ເລີຍ');
+}
+
+/* ---------- ປັອບອັບຢືນຢັນ ---------- */
+var confirmCb = null;
+function askConfirm(title, text, cb){
+  $('cfTitle').textContent = title;
+  $('cfText').textContent = text;
+  confirmCb = cb;
+  $('confirmPop').classList.add('show');
+}
+function closeConfirm(){ $('confirmPop').classList.remove('show'); confirmCb = null; }
+$('cfOk').addEventListener('click', function(){
+  var cb = confirmCb;
+  closeConfirm();
+  if(cb) cb();
+});
+
+/* =========================================================
+   ກະຕ່າ (ປັອບອັບ)
+   ========================================================= */
+function openCart(){
+  $('cartPop').classList.add('show');
+  renderCart();
+}
+function closeCart(){ $('cartPop').classList.remove('show'); }
+
+// cart.js ເອີ້ນຟັງຊັນນີ້ຫຼັງກົດ +/−/ລຶບ
+function renderCart(){
+  updateFloat();
+  var body = $('cartBody');
+  if(!body) return;
+  var cart = getCart();
+  if(cart.length === 0){
+    body.innerHTML = '<p class="pp-note" style="margin:24px 0 8px">ກະຕ່າຍັງວ່າງ</p>' +
+      '<button class="pp-btn ghost" onclick="closeCart()">ປິດ</button>';
+    return;
+  }
+  var open = isOpen(currentOrder);
+  var rows = cart.map(function(i){
+    return '<div class="ct-item" data-name="' + esc(i.name) + '">' +
+      '<div class="nm">' + esc(i.name) + '<div class="pr">' + formatKip(i.price * i.qty) + '</div></div>' +
+      '<div class="ct-qty"><button data-act="minus">−</button><span>' + i.qty +
+      '</span><button data-act="plus">+</button></div></div>';
+  }).join('');
+
+  body.innerHTML = rows +
+    '<div class="ct-total"><span>ລວມ</span><b>' + formatKip(cartTotal()) + '</b></div>' +
+    (open ? '<div class="pp-note">ຈະເພີ່ມເຂົ້າບິນ ' + esc(currentOrder.queue) + ' (ຄິວເກົ່າ ບໍ່ອອກຄິວໃໝ່)</div>' : '') +
+    '<button class="pp-btn" id="cartSubmit" onclick="submitCart()">' +
+      (open ? 'ສັ່ງເພີ່ມໃສ່ບິນ ' + esc(currentOrder.queue) : 'ຢືນຢັນສັ່ງອໍເດີ້') + '</button>' +
+    '<button class="pp-btn ghost" onclick="closeCart()">ປິດ</button>';
+}
+
+$('cartBody').addEventListener('click', function(e){
+  var b = e.target.closest('button[data-act]');
+  if(!b) return;
+  var name = b.closest('.ct-item').dataset.name;
+  changeQty(name, b.dataset.act === 'plus' ? 1 : -1);
+});
+
+async function submitCart(){
+  if(busy) return;
+  var cart = getCart();
+  if(cart.length === 0) return;
+  var items = cart.map(function(i){ return { name: i.name, price: i.price, qty: i.qty }; });
+  busy = true;
+  var btn = $('cartSubmit');
+  if(btn) btn.disabled = true;
+  var ok = false;
+
+  try {
+    var res;
+    if(isOpen(currentOrder)){
+      res = await fetch('/api/orders/' + encodeURIComponent(currentOrder.id) + '/add', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ items: items })
+      });
+      if(res.status === 409){
+        toast('ບິນເກົ່າປິດແລ້ວ ກົດຢືນຢັນອີກເທື່ອເພື່ອສັ່ງເປັນບິນໃໝ່');
+        await loadOrder();
+        return;
+      }
+      if(!res.ok) throw new Error('bad');
+      currentOrder = await res.json();
+      toast('ເພີ່ມເຂົ້າບິນ ' + currentOrder.queue + ' ແລ້ວ ✓');
+    } else {
+      res = await fetch('/api/orders', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ items: items })
+      });
+      if(!res.ok) throw new Error('bad');
+      currentOrder = await res.json();
+      localStorage.setItem(ORDER_KEY, currentOrder.id);
+      toast('ສັ່ງສຳເລັດ! ຄິວຂອງເຈົ້າຄື ' + currentOrder.queue);
+    }
+    clearCart();
+    ok = true;
+  } catch(e){
+    toast('ສົ່ງອໍເດີ້ບໍ່ສຳເລັດ — ກວດເບິ່ງການເຊື່ອມຕໍ່ ແລ້ວລອງໃໝ່');
+  } finally {
+    busy = false;
+    updateBillDot();
+    updateFloat();
+    if(ok){ closeCart(); $('billPop').classList.add('show'); renderBill(); }
+    else renderCart();
+  }
+}
+
+/* ---------- ປິດປັອບອັບ ---------- */
+['cartPop', 'billPop', 'confirmPop'].forEach(function(id){
+  $(id).addEventListener('click', function(e){ if(e.target === this) this.classList.remove('show'); });
+});
+document.addEventListener('keydown', function(e){
+  if(e.key === 'Escape'){
+    closeConfirm(); closeCart(); closeBill();
+  }
+});
+
+/* ---------- ເລີ່ມ + ອັບເດດບິນອັດຕະໂນມັດ ---------- */
+window.addEventListener('pageshow', function(){ updateFloat(); loadOrder(); });
+setInterval(async function(){
+  if(busy) return;
+  await loadOrder();
+  if($('billPop').classList.contains('show') && !$('confirmPop').classList.contains('show')) renderBill();
+}, 5000);
+
+updateFloat();
+loadMenu();
+loadOrder();
+</script>
+
+</body>
+</html>

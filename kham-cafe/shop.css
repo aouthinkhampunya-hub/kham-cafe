@@ -1,0 +1,79 @@
+/* ==== ໜ້າເມນູລູກຄ້າ — ໃຊ້ສີ/ຕົວອັກສອນຈາກ style.css ==== */
+.shop-main{ padding:40px 0 140px; }
+.shop-title{ font-size:clamp(1.8rem, 4vw, 2.4rem); margin:6px 0 8px; }
+.shop-sub{ color:var(--ink-soft); margin-bottom:26px; }
+
+/* ---- ຊ່ອງຄົ້ນຫາ + ປະເພດ ---- */
+.shop-tools{ display:flex; gap:12px; flex-wrap:wrap; margin-bottom:26px; }
+.shop-search{ position:relative; flex:1 1 260px; max-width:420px; }
+.shop-search input{
+  width:100%; padding:12px 14px 12px 42px; border-radius:12px;
+  border:1px solid var(--line); background:var(--bg-card); color:var(--ink);
+  font-family:inherit; font-size:0.96rem;
+}
+.shop-search input:focus{ border-color:var(--orange); outline:none; }
+.shop-search .ic{ position:absolute; left:14px; top:50%; transform:translateY(-50%); font-size:1rem; opacity:0.7; pointer-events:none; }
+.shop-select{
+  padding:12px 14px; border-radius:12px; border:1px solid var(--line);
+  background:var(--bg-card); color:var(--ink); font-family:inherit; font-size:0.96rem;
+  min-width:170px;
+}
+.shop-select:focus{ border-color:var(--orange); outline:none; }
+
+/* ---- ຕາຕະລາງບັດສິນຄ້າ ---- */
+.shop-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(190px, 1fr)); gap:18px; }
+@media (max-width:480px){ .shop-grid{ grid-template-columns:repeat(2, 1fr); gap:12px; } }
+
+.shop-card{
+  background:var(--bg-card); border:1px solid var(--line); border-radius:16px;
+  padding:12px; display:flex; flex-direction:column; gap:8px;
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+.shop-card:hover{ transform:translateY(-3px); box-shadow:0 12px 28px -16px rgba(0,0,0,0.3); }
+
+.shop-card .pic{
+  aspect-ratio:4 / 3; border-radius:12px; overflow:hidden;
+  display:flex; align-items:center; justify-content:center;
+}
+.shop-card .pic img{ width:100%; height:100%; object-fit:cover; display:block; }
+.shop-card .pic span{ font-size:2.8rem; }
+.pic.c-orange{ background: color-mix(in srgb, var(--orange) 16%, var(--bg-card)); }
+.pic.c-teal{ background: color-mix(in srgb, var(--teal) 16%, var(--bg-card)); }
+.pic.c-pink{ background: color-mix(in srgb, var(--pink) 16%, var(--bg-card)); }
+.pic.c-purple{ background: color-mix(in srgb, var(--purple) 16%, var(--bg-card)); }
+
+.shop-name{ font-weight:600; font-size:1.02rem; line-height:1.35; }
+.shop-cat{ align-self:flex-start; font-size:0.75rem; padding:3px 10px; border-radius:100px; }
+.shop-cat.c-orange{ background: color-mix(in srgb, var(--orange) 18%, transparent); color:var(--orange-deep); }
+.shop-cat.c-teal{ background: color-mix(in srgb, var(--teal) 18%, transparent); color:var(--teal-deep); }
+.shop-cat.c-pink{ background: color-mix(in srgb, var(--pink) 18%, transparent); color:var(--pink-deep); }
+.shop-cat.c-purple{ background: color-mix(in srgb, var(--purple) 18%, transparent); color:var(--purple-deep); }
+.shop-desc{
+  color:var(--ink-soft); font-size:0.84rem; min-height:2.4em;
+  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+}
+.shop-price{ color:var(--orange-deep); font-weight:700; font-size:1.15rem; font-variant-numeric:tabular-nums; margin-top:auto; }
+.shop-add{
+  width:100%; padding:11px 0; border:none; border-radius:10px;
+  background:var(--teal-deep); color:#fff; font-family:inherit; font-size:0.94rem; font-weight:600;
+  cursor:pointer; transition: filter .15s ease, transform .15s ease;
+}
+.shop-add:hover{ filter:brightness(1.1); }
+.shop-add:active{ transform:scale(0.98); }
+
+.shop-message{
+  grid-column:1 / -1; text-align:center; padding:50px 20px; color:var(--ink-soft);
+  background:var(--bg-card); border:1px dashed var(--line); border-radius:16px;
+}
+.shop-message.error{ color:var(--pink-deep); border-color:var(--pink); }
+
+/* ---- ປຸ່ມກະຕ່າລອຍ ---- */
+.float-cart{
+  position:fixed; right:18px; bottom:calc(18px + env(safe-area-inset-bottom, 0px));
+  z-index:60; display:inline-flex; align-items:center; gap:8px;
+  padding:13px 22px; border-radius:100px; color:#fff; font-weight:600; font-size:0.96rem;
+  background:linear-gradient(135deg, var(--orange), var(--pink));
+  box-shadow:0 10px 26px -8px rgba(0,0,0,0.45);
+  transition: transform .15s ease;
+}
+.float-cart:hover{ transform:translateY(-2px); }

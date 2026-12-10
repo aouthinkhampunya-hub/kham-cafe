@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="lo">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ກະຕ່າ — ຊິວ Café</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Lao:wght@400;600;700&family=Noto+Sans+Lao:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="shop.css">
+<style>
+  .cb-wrap{display:flex;flex-direction:column;gap:20px;align-items:center;padding:8px 0 60px}
+  .cb-card{width:100%;max-width:460px;background:#2e251b;border:1px solid rgba(255,255,255,.12);
+    border-radius:24px;padding:26px 24px;color:#f5ecd9}
+  .cb-card h2{margin:0 0 4px;text-align:center;font-size:22px}
+  .cb-sub{text-align:center;color:#b9a98f;font-size:14px;margin:6px 0 0}
+  .cb-queue{text-align:center;font-size:56px;font-weight:700;color:#e8806f;line-height:1.2;margin:2px 0 6px}
+  .cb-status{display:flex;justify-content:center;margin-bottom:12px}
+  .cb-pill{padding:5px 16px;border-radius:999px;font-size:14px;font-weight:600}
+  .p-wait{background:rgba(240,140,90,.18);color:#f0a070}
+  .p-making{background:rgba(95,196,176,.18);color:#5fc4b0}
+  .p-done{background:rgba(110,200,120,.18);color:#7ad08a}
+  .p-cancel{background:rgba(230,100,100,.18);color:#e88080}
+  .cb-time{font-size:13px;color:#b9a98f;margin-bottom:10px}
+  .cb-row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px dashed rgba(255,255,255,.14)}
+  .cb-total{display:flex;justify-content:space-between;font-weight:700;font-size:18px;padding-top:14px}
+  .cb-note{margin-top:14px;font-size:13px;color:#b9a98f;text-align:center;line-height:1.6}
+  .cb-btn{display:block;width:100%;margin-top:16px;padding:14px;border:0;border-radius:999px;cursor:pointer;
+    font-family:inherit;font-size:16px;font-weight:600;color:#fff;text-align:center;text-decoration:none;
+    background:linear-gradient(90deg,#f08a5d,#e5738f)}
+  .cb-btn.ghost{background:transparent;border:1px solid rgba(255,255,255,.25);color:#f5ecd9}
+  .cb-btn.danger{background:transparent;border:1px solid #e88080;color:#e88080}
+  .cb-btn[disabled]{opacity:.5;cursor:default}
+  .cb-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px dashed rgba(255,255,255,.14)}
+  .cb-item .nm{flex:1}
+  .cb-item .pr{font-size:13px;color:#b9a98f}
+  .cb-qty{display:flex;align-items:center;gap:8px}
+  .cb-qty button{width:30px;height:30px;border-radius:50%;border:1px solid rgba(255,255,255,.25);
+    background:transparent;color:#f5ecd9;font-size:18px;cursor:pointer;line-height:1}
+  .cb-qty .rm{border-color:#e88080;color:#e88080;font-size:14px}
+  .cb-empty{text-align:center;color:#b9a98f;padding:10px 0}
+  .cb-modal{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;
+    padding:20px;background:rgba(10,7,4,.75);backdrop-filter:blur(4px)}
+  .cb-modal.show{display:flex}
+  .cb-box{width:100%;max-width:340px;background:#2e251b;color:#f5ecd9;border-radius:22px;padding:24px;text-align:center;
+    border:1px solid rgba(255,255,255,.14)}
+  .cb-box h3{margin:0 0 8px;font-size:20px}
+  .cb-box p{margin:0;color:#b9a98f;font-size:14px;line-height:1.6}
+  .cb-box .acts{display:flex;gap:10px;margin-top:18px}
+  .cb-box .acts .cb-btn{margin-top:0}
+  #toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);z-index:10000;
+    background:#f5ecd9;color:#241d16;padding:12px 22px;border-radius:999px;font-size:15px;opacity:0;
+    pointer-events:none;transition:.25s;max-width:90%;text-align:center}
+  #toast.show{opacity:1;transform:translateX(-50%)}
+</style>
+</head>
+<body>
+
+<header>
+  <nav>
+    <a href="index.html" class="brand"><span class="dot"></span> ຊິວ Café</a>
+    <div class="navlinks">
+      <a href="index.html">ໜ້າຫຼັກ</a>
+      <a href="menu.html">ເມນູ</a>
+      <a href="scan.html">ຄິວ</a>
+      <a href="about.html">ກ່ຽວກັບພວກເຮົາ</a>
+      <a href="contact.html">ຕິດຕໍ່</a>
+    </div>
+    <a href="cart.html" class="cart-link">🛒<span class="cart-badge"></span></a>
+  </nav>
+</header>
+
+<main class="shop-main">
+  <div class="wrap">
+    <p class="eyebrow-free" style="color:var(--teal-deep)">ກະຕ່າຂອງເຈົ້າ</p>
+    <h1 class="shop-title serif">ກະຕ່າ<span class="grad-text">ສິນຄ້າ</span></h1>
+    <div class="cb-wrap" id="cbWrap"></div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="footer-top">
+      <div class="footer-brand">ຊິວ Café<span>ບ່ອນນັ່ງຊິວ ດື່ມກາເຟ ແລະ ປ່ອຍເວລາໃຫ້ຊ້າລົງ</span></div>
+      <div class="footer-links">
+        <div class="footer-col">
+          <h4>ໜ້າ</h4>
+          <a href="index.html">ໜ້າຫຼັກ</a>
+          <a href="menu.html">ເມນູ</a>
+          <a href="scan.html">ຄິວ</a>
+          <a href="contact.html">ຕິດຕໍ່</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom"><span>© 2026 ຊິວ Café</span></div>
+  </div>
+</footer>
+
+<!-- ປັອບອັບຢືນຢັນຍົກເລີກ -->
+<div class="cb-modal" id="cancelModal">
+  <div class="cb-box">
+    <h3>ຍົກເລີກອໍເດີ້ນີ້ບໍ?</h3>
+    <p>ເມື່ອຍົກເລີກແລ້ວ ຈະກັບຄືນບໍ່ໄດ້<br>ຖ້າຢາກສັ່ງໃໝ່ ກົດ "ສັ່ງອໍເດີ້ໃໝ່" ໄດ້ເລີຍ</p>
+    <div class="acts">
+      <button class="cb-btn ghost" onclick="closeCancel()">ບໍ່, ເກັບໄວ້</button>
+      <button class="cb-btn danger" id="confirmCancelBtn" onclick="doCancel()">ຍົກເລີກອໍເດີ້</button>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script src="cart.js"></script>
+<script>
+var ORDER_KEY = 'siew_cafe_order_id';
+var OPEN = ['ລໍຖ້າ', 'ກຳລັງເຮັດ'];
+var currentOrder = null;
+var busy = false;
+
+function esc(s){
+  return String(s == null ? '' : s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function isOpen(o){ return o && OPEN.indexOf(o.status) !== -1; }
+function pillClass(s){
+  if(s === 'ລໍຖ້າ') return 'p-wait';
+  if(s === 'ກຳລັງເຮັດ') return 'p-making';
+  if(s === 'ສຳເລັດ') return 'p-done';
+  return 'p-cancel';
+}
+function fmtTime(iso){
+  var d = new Date(iso);
+  return isNaN(d.getTime()) ? '' : d.toLocaleString('en-GB', {
+    day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit', hour12:false });
+}
+var toastTimer;
+function toast(msg){
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2800);
+}
+function forgetOrder(){
+  localStorage.removeItem(ORDER_KEY);
+  currentOrder = null;
+}
+
+/* ---------- ໂຫຼດບິນຈາກ server ---------- */
+async function loadOrder(){
+  var id = localStorage.getItem(ORDER_KEY);
+  if(!id){ currentOrder = null; return; }
+  try {
+    var res = await fetch('/api/orders/' + encodeURIComponent(id));
+    if(res.status === 404){ forgetOrder(); return; }   // ແອັດມິນລຶບບິນແລ້ວ
+    if(!res.ok) throw new Error('bad');
+    currentOrder = await res.json();
+  } catch(e){ /* ເນັດຂັດຂ້ອງ: ໃຊ້ຂໍ້ມູນເກົ່າໄປກ່ອນ */ }
+}
+
+/* ---------- ວາດໜ້າຈໍ ---------- */
+function billCardHtml(o){
+  var rows = (o.items || []).map(function(i){
+    return '<div class="cb-row"><span>' + esc(i.name) + ' × ' + i.qty + '</span><span>' +
+           formatKip(i.price * i.qty) + '</span></div>';
+  }).join('');
+
+  var actions = '', note = '';
+  if(o.status === 'ລໍຖ້າ'){
+    note = 'ຮ້ານກຳລັງຮັບອໍເດີ້ ສັ່ງເພີ່ມໄດ້ ຫຼື ຍົກເລີກໄດ້';
+    actions = '<button class="cb-btn danger" onclick="openCancel()">ຍົກເລີກອໍເດີ້</button>';
+  } else if(o.status === 'ກຳລັງເຮັດ'){
+    note = 'ຮ້ານກຳລັງເຮັດຢູ່ — ສັ່ງເພີ່ມໄດ້ ແຕ່ຖ້າຢາກຍົກເລີກ ກະລຸນາແຈ້ງພະນັກງານ';
+  } else if(o.status === 'ສຳເລັດ'){
+    note = 'ອໍເດີ້ສຳເລັດແລ້ວ ຂອບໃຈທີ່ມາອຸດໜູນ 💛';
+    actions = '<button class="cb-btn" onclick="newOrder()">ສັ່ງອໍເດີ້ໃໝ່</button>';
+  } else {
+    note = 'ອໍເດີ້ນີ້ຖືກຍົກເລີກແລ້ວ';
+    actions = '<button class="cb-btn" onclick="newOrder()">ສັ່ງອໍເດີ້ໃໝ່</button>';
+  }
+
+  return '<div class="cb-card">' +
+    '<h2>ໃບບິນ 🧾</h2>' +
+    '<p class="cb-sub">ໝາຍເລກຄິວຂອງເຈົ້າ</p>' +
+    '<div class="cb-queue">' + esc(o.queue) + '</div>' +
+    '<div class="cb-status"><span class="cb-pill ' + pillClass(o.status) + '">' + esc(o.status) + '</span></div>' +
+    '<div class="cb-time">ເວລາ: ' + fmtTime(o.createdAt) + '</div>' +
+    rows +
+    '<div class="cb-total"><span>ລວມທັງໝົດ</span><span>' + formatKip(o.total) + '</span></div>' +
+    '<div class="cb-note">' + note + '</div>' + actions +
+  '</div>';
+}
+
+function cartCardHtml(cart){
+  var open = isOpen(currentOrder);
+  var rows = cart.map(function(i){
+    return '<div class="cb-item" data-name="' + esc(i.name) + '">' +
+      '<div class="nm">' + esc(i.name) + '<div class="pr">' + formatKip(i.price) + '</div></div>' +
+      '<div class="cb-qty">' +
+        '<button data-act="minus">−</button><span>' + i.qty + '</span><button data-act="plus">+</button>' +
+        '<button class="rm" data-act="del">✕</button>' +
+      '</div></div>';
+  }).join('');
+
+  var title = open ? 'ເມນູທີ່ຈະສັ່ງເພີ່ມ' : 'ກະຕ່າຂອງເຈົ້າ';
+  var btn = open ? 'ສັ່ງເພີ່ມໃສ່ບິນ ' + esc(currentOrder.queue) : 'ຢືນຢັນສັ່ງອໍເດີ້';
+  var note = open ? 'ຈະເພີ່ມເຂົ້າບິນເກົ່າ ຄິວເກົ່າ ບໍ່ອອກຄິວໃໝ່' : '';
+
+  return '<div class="cb-card" id="cartCard">' +
+    '<h2>' + title + '</h2>' + rows +
+    '<div class="cb-total"><span>ລວມ</span><span>' + formatKip(cartTotal()) + '</span></div>' +
+    (note ? '<div class="cb-note">' + note + '</div>' : '') +
+    '<button class="cb-btn" id="submitBtn" onclick="submitCart()">' + btn + '</button>' +
+  '</div>';
+}
+
+// cart.js ເອີ້ນຟັງຊັນນີ້ຫຼັງກົດ +/−/ລຶບ
+function renderCart(){
+  var wrap = document.getElementById('cbWrap');
+  var cart = getCart();
+  var html = '';
+
+  if(currentOrder) html += billCardHtml(currentOrder);
+  if(cart.length > 0) html += cartCardHtml(cart);
+
+  if(!currentOrder && cart.length === 0){
+    html = '<div class="cb-card"><div class="cb-empty">ກະຕ່າຍັງວ່າງ</div>' +
+           '<a class="cb-btn" href="menu.html">ໄປເລືອກເມນູ</a></div>';
+  } else if(currentOrder && cart.length === 0 && isOpen(currentOrder)){
+    html += '<a class="cb-btn ghost" style="max-width:460px" href="menu.html">+ ສັ່ງເພີ່ມ (ໄປເລືອກເມນູ)</a>';
+  }
+  wrap.innerHTML = html;
+  updateCartBadge();
+}
+
+/* ---------- ປຸ່ມ + / − / ລຶບ ---------- */
+document.getElementById('cbWrap').addEventListener('click', function(e){
+  var b = e.target.closest('button[data-act]');
+  if(!b) return;
+  var name = b.closest('.cb-item').dataset.name;
+  if(b.dataset.act === 'plus') changeQty(name, 1);
+  else if(b.dataset.act === 'minus') changeQty(name, -1);
+  else removeFromCart(name);
+});
+
+/* ---------- ສົ່ງອໍເດີ້ / ສັ່ງເພີ່ມ ---------- */
+async function submitCart(){
+  if(busy) return;
+  var cart = getCart();
+  if(cart.length === 0) return;
+  var items = cart.map(function(i){ return { name: i.name, price: i.price, qty: i.qty }; });
+  busy = true;
+  var btn = document.getElementById('submitBtn');
+  if(btn) btn.disabled = true;
+
+  try {
+    var res;
+    if(isOpen(currentOrder)){
+      res = await fetch('/api/orders/' + encodeURIComponent(currentOrder.id) + '/add', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ items: items })
+      });
+      if(res.status === 409){            // ບິນປິດໄປແລ້ວ (ສຳເລັດ/ຍົກເລີກ)
+        toast('ບິນເກົ່າປິດແລ້ວ ກົດຢືນຢັນອີກເທື່ອເພື່ອສັ່ງເປັນບິນໃໝ່');
+        await loadOrder();
+        return;
+      }
+      if(!res.ok) throw new Error('bad');
+      currentOrder = await res.json();
+      clearCart();
+      toast('ເພີ່ມເຂົ້າບິນ ' + currentOrder.queue + ' ແລ້ວ ✓');
+    } else {
+      res = await fetch('/api/orders', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ items: items })
+      });
+      if(!res.ok) throw new Error('bad');
+      currentOrder = await res.json();
+      localStorage.setItem(ORDER_KEY, currentOrder.id);
+      clearCart();
+      toast('ສັ່ງສຳເລັດ! ຄິວຂອງເຈົ້າຄື ' + currentOrder.queue);
+    }
+  } catch(e){
+    toast('ສົ່ງອໍເດີ້ບໍ່ສຳເລັດ — ກວດເບິ່ງການເຊື່ອມຕໍ່ ແລ້ວລອງໃໝ່');
+  } finally {
+    busy = false;
+    renderCart();
+  }
+}
+
+/* ---------- ຍົກເລີກອໍເດີ້ ---------- */
+function openCancel(){ document.getElementById('cancelModal').classList.add('show'); }
+function closeCancel(){ document.getElementById('cancelModal').classList.remove('show'); }
+
+async function doCancel(){
+  if(!currentOrder || busy) return;
+  busy = true;
+  try {
+    var res = await fetch('/api/orders/' + encodeURIComponent(currentOrder.id) + '/cancel', { method: 'POST' });
+    var data = await res.json().catch(function(){ return {}; });
+    if(!res.ok){
+      toast(data.error || 'ຍົກເລີກບໍ່ສຳເລັດ');
+      await loadOrder();
+    } else {
+      currentOrder = data;
+      toast('ຍົກເລີກອໍເດີ້ແລ້ວ');
+    }
+  } catch(e){
+    toast('ຍົກເລີກບໍ່ສຳເລັດ — ກວດເບິ່ງການເຊື່ອມຕໍ່');
+  } finally {
+    busy = false;
+    closeCancel();
+    renderCart();
+  }
+}
+document.getElementById('cancelModal').addEventListener('click', function(e){
+  if(e.target === this) closeCancel();
+});
+
+/* ---------- ສັ່ງອໍເດີ້ໃໝ່ (ຫຼັງບິນເກົ່າສຳເລັດ/ຍົກເລີກ) ---------- */
+function newOrder(){
+  forgetOrder();
+  if(cartCount() > 0) renderCart();
+  else location.href = 'menu.html';
+}
+
+/* ---------- ເລີ່ມ + ອັບເດດອັດຕະໂນມັດທຸກ 5 ວິນາທີ ---------- */
+async function refresh(){
+  if(busy) return;
+  await loadOrder();
+  if(!document.getElementById('cancelModal').classList.contains('show')) renderCart();
+}
+window.addEventListener('pageshow', refresh);
+setInterval(refresh, 5000);
+refresh();
+</script>
+
+</body>
+</html>
